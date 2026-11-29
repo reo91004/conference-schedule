@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 jobs:
   update:
@@ -18,6 +19,7 @@ jobs:
           python-version: "3.12"
       - run: python scripts/fetch_iacr.py
       - name: 바뀐 게 있으면 커밋
+        id: commit
         run: |
           if git diff --quiet -- iacr.json; then
             echo "변경 없음"
@@ -27,4 +29,10 @@ jobs:
             git add iacr.json
             git commit -m "IACR 일정 갱신"
             git push
+            echo "changed=1" >> "$GITHUB_OUTPUT"
           fi
+      - name: 바뀌었으면 Pages 배포
+        if: steps.commit.outputs.changed == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --ref main
