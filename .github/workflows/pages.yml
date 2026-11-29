@@ -1,0 +1,32 @@
+name: Pages 배포
+
+# GitHub이 자동으로 돌리는 'pages build and deployment'가 서버 오류로 계속 실패해서
+# 직접 배포합니다. 저장소 Settings › Pages › Source를 'GitHub Actions'로 바꿔야 동작합니다.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - id: deployment
+        uses: actions/deploy-pages@v4
