@@ -125,7 +125,8 @@ body{word-break:keep-all}
       <span><i style="background:var(--crypto)"></i>Security</span>
       <span><i style="background:var(--ai)"></i>AI</span>
       <span><i style="background:var(--etc)"></i>기타</span>
-      <span><i style="border:2px solid var(--muted);width:9px;height:9px"></i>Rebuttal · Notification</span>
+      <span><i style="border:2px solid var(--muted);width:16px;height:9px;border-radius:5px"></i>Rebuttal 기간</span>
+      <span><i style="border:2px solid var(--muted);width:9px;height:9px"></i>Notification</span>
       <span><i style="background:var(--muted);border-radius:2px;width:16px;height:4px"></i>개최</span>
     </div>
     <div class="tba"><span id="tba"></span> <a id="src" class="src" href="https://ccfddl.com" target="_blank" rel="noopener">ccfddl</a></div>
@@ -137,9 +138,10 @@ body{word-break:keep-all}
 /* ── 데이터 ──────────────────────────────────────────────────────────────
    학회 일정은 ccfddl(github.com/ccfddl/ccf-deadlines)을 접속할 때마다 읽어 옵니다.
    읽기에 실패하면 이 저장소의 snapshot/ 사본을 씁니다.
+   CRYPTO·EUROCRYPT·ASIACRYPT는 IACR 공식 일정(iacr.json, 매일 갱신)을 우선합니다.
    ccfddl에 없는 일정은 extras.json, 보여줄 학회 목록은 conferences.json에서 고칩니다.
    kind: deadline | review | result | event      field: security | ai | etc        */
-let EVENTS = [], TBA = [];
+let EVENTS = [], TBA = [], IACR = {};
 const TZ = { AoE:-12, KST:9, UTC:0, GMT:0, PT:-8, PST:-8, PDT:-7, ET:-5, EST:-5, EDT:-4, CET:1, CEST:2 };
 function tzOffset(tz){
   tz = String(tz||"AoE").trim();
@@ -169,12 +171,27 @@ function parseRange(str){
 }
 function rawText(t, tz){ return /\d/.test(t) ? `${String(t).slice(5,16).replace("-","/")} ${tz}` : ""; }
 
+// IACR 공식 일정 한 회차 → 이벤트. 마감은 IACR 관례대로 23:59 AoE로 봅니다.
+function iacrEvents(I, name, f, only){
+  const out = [], src = I.link, place = I.place;
+  if(only.deadline && I.deadline)
+    out.push({ c:name, g:name, s:"논문 마감", f, k:"deadline", d:toKST(I.deadline+" 23:59","AoE"), src, raw:rawText(I.deadline+" 23:59","AoE"), place });
+  if(I.rebuttal_end)
+    out.push({ c:name, g:name, s:"Rebuttal", f, k:"review", d:I.rebuttal_start||I.rebuttal_end, e:I.rebuttal_start?I.rebuttal_end:undefined, src, raw:"", place });
+  if(I.notification)
+    out.push({ c:name, g:name, s:"Notification", f, k:"result", d:I.notification, src, raw:"", place });
+  if(only.event && I.start)
+    out.push({ c:name, g:name, s:"개최", f, k:"event", d:I.start, e:I.end, src, place });
+  return out;
+}
+
 function normalize(doc, cfg){
   const conf = (Array.isArray(doc) ? doc[0] : doc) || {};
   const title = conf.title || cfg.path, out = [], f = cfg.field;
   const today = kstToday();
+  const official = y => cfg.iacr ? IACR[`${String(cfg.iacr).toUpperCase()} ${y}`] : null;
   (conf.confs||[]).forEach(c=>{
-    const name = `${title} ${c.year}`, link = c.link, tz = c.timezone;
+    const name = `${title} ${c.year}`, link = c.link, tz = c.timezone, I = official(c.year);
     let hasFuture = false, tbd = false;
     (c.timeline||[]).forEach(tl=>{
       const vol = (String(tl.comment||"").match(/(\d{4}\/\d)/)||[])[1];
@@ -182,6 +199,14 @@ function normalize(doc, cfg){
       const push = (key, label, kind) => {
         const v = tl[key]; if(v===undefined || v===null) return;
         if(/TBD|TBA/i.test(String(v))){ if(key==="deadline") tbd = true; return; }
+        // 공식 일정이 있으면 Rebuttal·Notification은 그쪽을 씁니다 (ccfddl은 Rebuttal 마감일 하나뿐)
+        if(I && ((key==="rebuttal_deadline" && I.rebuttal_end) || (key==="decision_deadline" && I.notification))) return;
+        // 마감 날짜가 공식 일정과 다르면 공식 일정을 따릅니다
+        if(I && key==="deadline" && I.deadline && String(v).slice(0,10)!==I.deadline){
+          out.push(...iacrEvents(I, cname, f, {deadline:true}).filter(e=>e.k==="deadline"));
+          if(dayOf(toKST(I.deadline+" 23:59","AoE")) >= today) hasFuture = true;
+          return;
+        }
         const d = kind==="deadline" ? toKST(v, tz) : (/^\d{4}-\d{2}-\d{2}/.test(String(v)) ? String(v).slice(0,10) : null);
         if(!d) return;
         if(kind==="deadline" && dayOf(d) >= today) hasFuture = true;
@@ -192,10 +217,22 @@ function normalize(doc, cfg){
       push("rebuttal_deadline","Rebuttal","review");
       push("decision_deadline","Notification","result");
     });
+    if(I) out.push(...iacrEvents(I, name, f, {}).filter(e=>e.k!=="deadline"));
     const r = parseRange(c.date);
     if(r) out.push({ c:name, g:name, s:"개최", f, k:"event", d:r.s, e:r.e, src:link, place:c.place });
     c._future = hasFuture; c._tbd = tbd; c._end = r ? dayOf(r.e||r.s) : 0;
   });
+  // ccfddl에 아직 없는 회차는 공식 일정만으로 채웁니다
+  if(cfg.iacr){
+    const have = new Set((conf.confs||[]).map(c=>c.year));
+    Object.values(IACR).filter(I=>I.conf===String(cfg.iacr).toUpperCase() && !have.has(I.year)).forEach(I=>{
+      const evs = iacrEvents(I, `${title} ${I.year}`, f, {deadline:true, event:true});
+      out.push(...evs);
+      (conf.confs = conf.confs||[]).push({ year:I.year, timeline:I.deadline?[{deadline:I.deadline+" 23:59:59"}]:[], timezone:"AoE",
+        _future: evs.some(e=>e.k==="deadline" && dayOf(e.d)>=today) });
+    });
+    (conf.confs||[]).sort((a,b)=>a.year-b.year);
+  }
   // 다음 투고 일정이 아직 없는 학회
   const list = conf.confs||[], last = list[list.length-1];
   if(last){
@@ -215,6 +252,10 @@ async function getText(url){
 async function loadAll(){
   const cfg = JSON.parse(await getText("conferences.json"));
   let live = 0;
+  IACR = {};
+  try {
+    (JSON.parse(await getText("iacr.json")).conferences||[]).forEach(I=>{ IACR[`${I.conf} ${I.year}`] = I; });
+  } catch(_){}
   const parts = await Promise.all(cfg.conferences.map(async c=>{
     let txt;
     try { txt = await getText(cfg.source + c.path); live++; }
@@ -232,7 +273,7 @@ async function loadAll(){
   } catch(_){}
   EVENTS.sort((a,b)=>a.d<b.d?-1:1);
   const src = document.getElementById("src");
-  src.textContent = live === cfg.conferences.length ? "ccfddl 기준" : "ccfddl 사본 기준";
+  src.textContent = (Object.keys(IACR).length ? "IACR 공식 · " : "") + (live === cfg.conferences.length ? "ccfddl 기준" : "ccfddl 사본 기준");
 }
 
 /* ── 날짜 유틸 (모든 계산은 KST 달력 기준) ── */
@@ -304,7 +345,8 @@ function renderLanes(today, rhCap){
       const gap = RH<44 ? 40 : 62;
       const crowded=(j>0 && cx-xsAll[j-1]<gap)||(j<xsAll.length-1 && xsAll[j+1]-cx<gap);
       let mark="";
-      if(e.e){ const x2=x(dayOf(e.e)); mark=`<rect x="${cx}" y="${y-5}" width="${Math.max(x2-cx,6)}" height="10" rx="5" fill="${col}"/>`; }
+      if(e.e && e.k==="review"){ const x2=x(dayOf(e.e)); mark=`<rect class="dot" x="${cx}" y="${y-5.5}" width="${Math.max(x2-cx,11)}" height="11" rx="5.5" fill="${css("--bg")}" stroke="${col}" stroke-width="2.2"/>`; }
+      else if(e.e){ const x2=x(dayOf(e.e)); mark=`<rect x="${cx}" y="${y-5}" width="${Math.max(x2-cx,6)}" height="10" rx="5" fill="${col}"/>`; }
       else if(e.k==="deadline") mark=`<circle class="dot" cx="${cx}" cy="${y}" r="7" fill="${col}" stroke="${css("--bg")}" stroke-width="2"/>`;
       else mark=`<circle class="dot" cx="${cx}" cy="${y}" r="5.5" fill="${css("--bg")}" stroke="${col}" stroke-width="2.2"/>`;
       const compact = RH<44;
@@ -331,7 +373,7 @@ function renderList(today){
     const t=new Date(dayOf(e.d)), mk=`${t.getUTCFullYear()}년 ${t.getUTCMonth()+1}월`;
     if(mk!==month){ month=mk; html+=`<div class="mhead">${mk}</div>`; }
     const n=(dayOf(e.d)-today)/DAY, past=dayOf(e.e||e.d)<today;
-    const dd = e.k==="event" && n<=0 && !past ? "진행 중" : ddText(n);
+    const dd = (e.k==="event" || e.e) && n<=0 && !past ? "진행 중" : ddText(n);
     const ddcol = e.k==="deadline" ? color(e.f) : css("--muted");
     html+=`<div class="row${past?" past":""}" data-i="${EVENTS.indexOf(e)}" tabindex="0" role="link">
       <div class="dd" style="color:${ddcol}">${dd}</div>

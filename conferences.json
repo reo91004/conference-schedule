@@ -1,9 +1,9 @@
 {
   "source": "https://raw.githubusercontent.com/ccfddl/ccf-deadlines/main/conference/",
   "conferences": [
-    { "path": "SC/crypto.yml",    "field": "security" },
-    { "path": "SC/eurocrypt.yml", "field": "security" },
-    { "path": "SC/asiacrypt.yml", "field": "security" },
+    { "path": "SC/crypto.yml",    "field": "security", "iacr": "crypto" },
+    { "path": "SC/eurocrypt.yml", "field": "security", "iacr": "eurocrypt" },
+    { "path": "SC/asiacrypt.yml", "field": "security", "iacr": "asiacrypt" },
     { "path": "SC/ches.yml",      "field": "security", "label": "TCHES" },
     { "path": "AI/icml.yml",      "field": "ai" },
     { "path": "AI/iclr.yml",      "field": "ai" },

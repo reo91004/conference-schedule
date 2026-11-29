@@ -1,0 +1,30 @@
+name: IACR 일정 갱신
+
+on:
+  schedule:
+    - cron: "17 21 * * *"   # 매일 06:17 KST
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python scripts/fetch_iacr.py
+      - name: 바뀐 게 있으면 커밋
+        run: |
+          if git diff --quiet -- iacr.json; then
+            echo "변경 없음"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898900+github-actions[bot]@users.noreply.github.com"
+            git add iacr.json
+            git commit -m "IACR 일정 갱신"
+            git push
+          fi
