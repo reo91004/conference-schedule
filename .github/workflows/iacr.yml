@@ -18,15 +18,18 @@ jobs:
         with:
           python-version: "3.12"
       - run: python scripts/fetch_iacr.py
+      - run: pip install pyyaml
+      - name: 논문 DB 자동화용 회차 일정 (schedule.json)
+        run: python scripts/build_schedule.py
       - name: 바뀐 게 있으면 커밋
         id: commit
         run: |
-          if git diff --quiet -- iacr.json; then
+          if git diff --quiet -- iacr.json schedule.json; then
             echo "변경 없음"
           else
             git config user.name "github-actions[bot]"
             git config user.email "41898900+github-actions[bot]@users.noreply.github.com"
-            git add iacr.json
+            git add iacr.json schedule.json
             git commit -m "IACR 일정 갱신"
             git push
             echo "changed=1" >> "$GITHUB_OUTPUT"

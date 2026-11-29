@@ -1,0 +1,131 @@
+{
+ "tz": "Asia/Seoul",
+ "cycles": [
+  {
+   "name": "USENIX Security 2027 Cycle 1",
+   "venue": "USENIX Security",
+   "year": 2027,
+   "field": "security",
+   "link": "https://www.usenix.org/conference/usenixsecurity27",
+   "deadline": "2026-08-26T20:59+09:00",
+   "rebuttal_end": "2026-11-13T20:59+09:00",
+   "rebuttal_start": "2026-11-06T09:00+09:00",
+   "estimated": true,
+   "notification": "2026-12-04"
+  },
+  {
+   "name": "EUROCRYPT 2027",
+   "venue": "EUROCRYPT",
+   "year": 2027,
+   "field": "security",
+   "link": "https://eurocrypt.iacr.org/2027/",
+   "deadline": "2026-09-18T20:59+09:00",
+   "rebuttal_start": "2026-11-30T09:00+09:00",
+   "rebuttal_end": "2026-12-06T20:59+09:00",
+   "notification": "2027-01-18",
+   "event": [
+    "2027-04-11",
+    "2027-04-15"
+   ]
+  },
+  {
+   "name": "FC 2027",
+   "venue": "FC",
+   "year": 2027,
+   "field": "security",
+   "link": "https://fc27.ifca.ai/",
+   "deadline": "2026-09-25T20:59+09:00",
+   "notification": "2026-11-13"
+  },
+  {
+   "name": "ICLR 2027",
+   "venue": "ICLR",
+   "year": 2027,
+   "field": "ai",
+   "link": "https://iclr.cc/Conferences/2027",
+   "deadline": "2026-09-26T20:59+09:00",
+   "rebuttal_end": "2026-11-19T20:59+09:00",
+   "rebuttal_start": "2026-11-12T09:00+09:00",
+   "estimated": true,
+   "notification": "2026-12-17"
+  },
+  {
+   "name": "TCHES 2027/2",
+   "venue": "TCHES",
+   "year": 2027,
+   "field": "security",
+   "link": "https://ches.iacr.org/2027/papersubmission.php",
+   "deadline": "2026-10-16T20:59+09:00",
+   "rebuttal_start": "2026-11-23T09:00+09:00",
+   "rebuttal_end": "2026-11-29T20:59+09:00",
+   "notification": "2026-12-15"
+  },
+  {
+   "name": "CVPR 2027",
+   "venue": "CVPR",
+   "year": 2027,
+   "field": "ai",
+   "link": "https://cvpr.thecvf.com/Conferences/2027",
+   "deadline": "2026-11-17T20:59+09:00",
+   "rebuttal_end": "2027-02-02T20:59+09:00",
+   "rebuttal_start": "2027-01-26T09:00+09:00",
+   "estimated": true,
+   "notification": "2027-02-26"
+  },
+  {
+   "name": "IEEE S&P 2027 Cycle 2",
+   "venue": "IEEE S&P",
+   "year": 2027,
+   "field": "security",
+   "link": "https://sp2027.ieee-security.org/index.html",
+   "deadline": "2026-11-18T20:59+09:00",
+   "rebuttal_end": "2027-02-17T20:59+09:00",
+   "rebuttal_start": "2027-02-10T09:00+09:00",
+   "estimated": true,
+   "notification": "2027-03-06"
+  },
+  {
+   "name": "TCHES 2027/3",
+   "venue": "TCHES",
+   "year": 2027,
+   "field": "security",
+   "link": "https://ches.iacr.org/2027/papersubmission.php",
+   "deadline": "2027-01-16T20:59+09:00",
+   "rebuttal_start": "2027-02-23T09:00+09:00",
+   "rebuttal_end": "2027-03-01T20:59+09:00",
+   "notification": "2027-03-15"
+  },
+  {
+   "name": "ICML 2027",
+   "venue": "ICML",
+   "year": 2027,
+   "field": "ai",
+   "link": "https://icml.cc/Conferences/2027",
+   "deadline": "2027-01-23T20:59+09:00",
+   "notification": "2027-05-04"
+  },
+  {
+   "name": "USENIX Security 2027 Cycle 2",
+   "venue": "USENIX Security",
+   "year": 2027,
+   "field": "security",
+   "link": "https://www.usenix.org/conference/usenixsecurity27",
+   "deadline": "2027-01-27T20:59+09:00",
+   "rebuttal_end": "2027-04-16T20:59+09:00",
+   "rebuttal_start": "2027-04-09T09:00+09:00",
+   "estimated": true,
+   "notification": "2027-05-07"
+  },
+  {
+   "name": "TCHES 2027/4",
+   "venue": "TCHES",
+   "year": 2027,
+   "field": "security",
+   "link": "https://ches.iacr.org/2027/papersubmission.php",
+   "deadline": "2027-04-16T20:59+09:00",
+   "rebuttal_start": "2027-05-23T09:00+09:00",
+   "rebuttal_end": "2027-05-29T20:59+09:00",
+   "notification": "2027-06-15"
+  }
+ ]
+}

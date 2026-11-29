@@ -7,6 +7,15 @@ PACL 노션 홈에 임베드하는 학회 마감 위젯입니다.
 - 마감 시각은 모두 한국시간(KST)으로 바꿔서 보여줍니다. Rebuttal·Notification은 원래 날짜 그대로입니다.
 - 보기는 **학회별 / 목록** 두 가지(기본: 학회별)이고, 고른 보기와 기간은 브라우저에 기억됩니다.
 
+## 논문 DB 자동화 (schedule.json)
+
+`scripts/build_schedule.py`가 IACR·TCHES 공식 일정과 ccfddl을 합쳐 회차별 일정을 한국시간으로 `schedule.json`에 저장합니다(매일 06:17 KST, 위 IACR 워크플로에서 같이 실행).
+노션 '학회 일정' DB와 논문 상태 자동 전환 예약 작업이 이 파일만 읽습니다.
+
+- Rebuttal 시작은 날짜만 공지되므로 그날 09:00 KST부터로 봅니다.
+- Rebuttal 마감만 공지된 학회(ccfddl)는 시작을 7일 전으로 추정하고 `estimated: true`를 붙입니다.
+- 논문 DB가 쓰는 학회 목록은 스크립트의 `OTHERS`에서 고칩니다.
+
 ## 고치는 곳
 
 | 하고 싶은 것 | 파일 |
