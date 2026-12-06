@@ -96,6 +96,14 @@
    "notification": "2027-03-15"
   },
   {
+   "name": "ACM CCS 2027 Cycle 1",
+   "venue": "ACM CCS",
+   "year": 2027,
+   "field": "security",
+   "link": "https://www.sigsac.org/ccs/CCS2027/",
+   "deadline": "2027-01-16T20:59+09:00"
+  },
+  {
    "name": "ICML 2027",
    "venue": "ICML",
    "year": 2027,
@@ -126,6 +134,14 @@
    "rebuttal_start": "2027-05-23T09:00+09:00",
    "rebuttal_end": "2027-05-29T20:59+09:00",
    "notification": "2027-06-15"
+  },
+  {
+   "name": "ACM CCS 2027 Cycle 2",
+   "venue": "ACM CCS",
+   "year": 2027,
+   "field": "security",
+   "link": "https://www.sigsac.org/ccs/CCS2027/",
+   "deadline": "2027-04-20T20:59+09:00"
   }
  ]
 }
