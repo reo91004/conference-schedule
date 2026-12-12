@@ -28,6 +28,18 @@
    "end": "2026-08-20"
   },
   {
+   "conf": "CRYPTO",
+   "year": 2027,
+   "link": "https://crypto.iacr.org/2027/",
+   "place": "Santa Barbara, USA",
+   "deadline": "2027-02-11",
+   "rebuttal_start": "2027-03-28",
+   "rebuttal_end": "2027-04-04",
+   "notification": "2027-05-07",
+   "camera_ready": "2027-06-08",
+   "start": "2027-08-16"
+  },
+  {
    "conf": "EUROCRYPT",
    "year": 2025,
    "link": "https://eurocrypt.iacr.org/2025/",

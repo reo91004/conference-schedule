@@ -125,6 +125,21 @@
    "notification": "2027-05-07"
   },
   {
+   "name": "CRYPTO 2027",
+   "venue": "CRYPTO",
+   "year": 2027,
+   "field": "security",
+   "link": "https://crypto.iacr.org/2027/",
+   "deadline": "2027-02-12T20:59+09:00",
+   "rebuttal_start": "2027-03-28T09:00+09:00",
+   "rebuttal_end": "2027-04-05T20:59+09:00",
+   "notification": "2027-05-07",
+   "event": [
+    "2027-08-16",
+    "2027-08-16"
+   ]
+  },
+  {
    "name": "TCHES 2027/4",
    "venue": "TCHES",
    "year": 2027,
