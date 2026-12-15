@@ -1,5 +1,5 @@
 {
-  "_설명": "ccfddl에 없는 일정만 여기에 적습니다. time은 해당 timezone 기준, 시각을 모르면 날짜만 적습니다.",
+  "_설명": "ccfddl에 없는 일정만 여기에 적습니다. time은 해당 timezone 기준, 시각을 모르면 날짜만 적습니다. tba에는 다음 회차 일정이 아직 안 나온 학회를 적으면 아래 '일정 미발표'에 보입니다. 일정이 나오면 tba에서 빼고 events에 옮겨 적으세요.",
   "events": [
     {
       "conf": "삼성휴먼테크",
@@ -19,6 +19,56 @@
       "time": "2026-11-23 23:59:59",
       "tz": "AoE",
       "link": "https://cvpr.thecvf.com/Conferences/2027/Dates"
+    },
+    {
+      "conf": "KICS 동계 2027",
+      "label": "개최",
+      "kind": "event",
+      "field": "etc",
+      "time": "2027-02-17",
+      "end": "2027-02-19",
+      "tz": "KST",
+      "note": "평창 알펜시아 · 논문 마감 미공지",
+      "link": "https://www.kics.or.kr/html/"
+    },
+    {
+      "conf": "ICUFN 2027",
+      "label": "논문 마감",
+      "kind": "deadline",
+      "field": "etc",
+      "time": "2027-02-12",
+      "tz": "AoE",
+      "note": "myhuiban 기준 · 공식 CFP 확인 필요",
+      "link": "https://www.icufn.org/"
+    },
+    {
+      "conf": "ICUFN 2027",
+      "label": "Notification",
+      "kind": "result",
+      "field": "etc",
+      "time": "2027-05-28",
+      "tz": "AoE",
+      "note": "myhuiban 기준",
+      "link": "https://www.icufn.org/"
+    },
+    {
+      "conf": "ICUFN 2027",
+      "label": "개최",
+      "kind": "event",
+      "field": "etc",
+      "time": "2027-07-06",
+      "tz": "CEST",
+      "note": "Madrid, Spain",
+      "link": "https://www.icufn.org/"
     }
+  ],
+  "tba": [
+    { "conf": "ICISC 2027",   "field": "security" },
+    { "conf": "WISA 2027",    "field": "security" },
+    { "conf": "CISC-S 2027",  "field": "security" },
+    { "conf": "CISC-W 2027",  "field": "security" },
+    { "conf": "JCCI 2027",    "field": "etc" },
+    { "conf": "KICS 하계 2027", "field": "etc" },
+    { "conf": "ICTC 2027",    "field": "etc" }
   ]
 }

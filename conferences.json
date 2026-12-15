@@ -5,9 +5,25 @@
     { "path": "SC/eurocrypt.yml", "field": "security", "iacr": "eurocrypt" },
     { "path": "SC/asiacrypt.yml", "field": "security", "iacr": "asiacrypt" },
     { "path": "SC/ches.yml",      "field": "security", "label": "TCHES" },
+    { "path": "SC/pkc.yml",       "field": "security" },
+    { "path": "SC/fse.yml",       "field": "security" },
+    { "path": "SC/ccs.yml",       "field": "security", "title": "ACM CCS" },
+    { "path": "SC/uss.yml",       "field": "security" },
+    { "path": "SC/sp.yml",        "field": "security", "title": "IEEE S&P" },
+    { "path": "SC/ndss.yml",      "field": "security" },
+    { "path": "SC/eurosp.yml",    "field": "security" },
+    { "path": "SC/asiaccs.yml",   "field": "security" },
+    { "path": "SC/fc.yml",        "field": "security" },
+    { "path": "SC/acns.yml",      "field": "security" },
+    { "path": "SC/pets.yml",      "field": "security" },
     { "path": "AI/icml.yml",      "field": "ai" },
     { "path": "AI/iclr.yml",      "field": "ai" },
     { "path": "AI/cvpr.yml",      "field": "ai" },
-    { "path": "AI/nips.yml",      "field": "ai" }
+    { "path": "AI/nips.yml",      "field": "ai" },
+    { "path": "AI/aaai.yml",      "field": "ai" },
+    { "path": "CT/isit.yml",      "field": "etc" },
+    { "path": "DS/micro.yml",     "field": "etc" },
+    { "path": "DS/hpca.yml",      "field": "etc" },
+    { "path": "DS/isca.yml",      "field": "etc", "skip": "Industry" }
   ]
 }

@@ -6,6 +6,7 @@ PACL 노션 홈에 임베드하는 학회 마감 위젯입니다.
 - CRYPTO·EUROCRYPT·ASIACRYPT는 IACR 공식 사이트의 `json/metadata.json`을 우선합니다. ccfddl에는 Rebuttal 마감일 하나만 있어서, 시작일과 Notification은 IACR 값을 씁니다. IACR 사이트는 브라우저에서 바로 읽을 수 없어 GitHub Actions(`.github/workflows/iacr.yml`)가 매일 아침 `scripts/fetch_iacr.py`를 돌려 `iacr.json`에 저장합니다. 아직 공지 전인 회차(템플릿 날짜가 남아 있는 경우)는 건너뜁니다.
 - 마감 시각은 모두 한국시간(KST)으로 바꿔서 보여줍니다. Rebuttal·Notification은 원래 날짜 그대로입니다.
 - 보기는 **학회별 / 목록** 두 가지(기본: 학회별)이고, 고른 보기와 기간은 브라우저에 기억됩니다.
+- 연구실이 투고했던 학회와 #research-paper에 공지된 학회를 모두 보여줍니다(Security · AI · 기타). 학회가 많아 한 화면에 안 들어가면 타임라인만 세로로 스크롤됩니다.
 
 ## 논문 DB 자동화 (schedule.json)
 
@@ -23,6 +24,9 @@ PACL 노션 홈에 임베드하는 학회 마감 위젯입니다.
 | 학회 추가·삭제 | `conferences.json` — ccfddl의 `conference/<분류>/<이름>.yml` 경로를 적습니다. IACR 학회는 `"iacr": "<서브도메인>"`도 적습니다 |
 | IACR 일정 바로 갱신 | Actions 탭 › IACR 일정 갱신 › Run workflow |
 | ccfddl에 없는 일정 (삼성휴먼테크, Supplementary 등) | `extras.json` |
+| ccfddl에 없는 학회 중 다음 회차 일정이 아직 안 나온 곳 (ICISC, WISA, CISC, JCCI, KICS 하계, ICTC 등) | `extras.json`의 `tba` — 일정이 나오면 `events`로 옮깁니다 |
+| 학회 이름 바꾸기 (예: CCS → ACM CCS) | `conferences.json`의 `title` |
+| 한 학회의 특정 트랙 빼기 (예: ISCA Industry Track) | `conferences.json`의 `skip` |
 | 사본 갱신 | ccfddl 저장소의 yml을 `snapshot/`에 덮어쓰기 |
 
 ## 노션에 넣기

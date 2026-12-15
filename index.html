@@ -39,7 +39,7 @@ html,body{margin:0;background:var(--bg);color:var(--fg);
 .seg button{all:unset;cursor:pointer;font-size:12px;padding:5px 10px;color:var(--muted)}
 .seg button[aria-pressed="true"]{background:var(--card);color:var(--fg);font-weight:600}
 .seg button:focus-visible{outline:2px solid var(--crypto);outline-offset:-2px}
-.scroller{overflow:hidden}
+.scroller{overflow-x:hidden;overflow-y:auto;scrollbar-gutter:stable}
 svg{display:block}
 .lbl-name{font-size:13px;fill:var(--muted)}
 .lbl-name,.lbl-date{paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round}
@@ -106,6 +106,7 @@ body{word-break:keep-all}
         <button data-v="all" aria-pressed="true">전체</button>
         <button data-v="security" aria-pressed="false">Security</button>
         <button data-v="ai" aria-pressed="false">AI</button>
+        <button data-v="etc" aria-pressed="false">기타</button>
       </div>
       <div class="seg" role="group" aria-label="보기" id="fView">
         <button data-v="lanes" aria-pressed="true">학회별</button>
@@ -140,8 +141,10 @@ body{word-break:keep-all}
    읽기에 실패하면 이 저장소의 snapshot/ 사본을 씁니다.
    CRYPTO·EUROCRYPT·ASIACRYPT는 IACR 공식 일정(iacr.json, 매일 갱신)을 우선합니다.
    ccfddl에 없는 일정은 extras.json, 보여줄 학회 목록은 conferences.json에서 고칩니다.
+   conferences.json의 skip은 그 문구가 comment에 든 트랙(예: Industry)을 뺍니다.
    kind: deadline | review | result | event      field: security | ai | etc        */
 let EVENTS = [], TBA = [], IACR = {};
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
 const TZ = { AoE:-12, KST:9, UTC:0, GMT:0, PT:-8, PST:-8, PDT:-7, ET:-5, EST:-5, EDT:-4, CET:1, CEST:2 };
 function tzOffset(tz){
   tz = String(tz||"AoE").trim();
@@ -187,13 +190,14 @@ function iacrEvents(I, name, f, only){
 
 function normalize(doc, cfg){
   const conf = (Array.isArray(doc) ? doc[0] : doc) || {};
-  const title = conf.title || cfg.path, out = [], f = cfg.field;
+  const title = cfg.title || conf.title || cfg.path, out = [], f = cfg.field;
   const today = kstToday();
   const official = y => cfg.iacr ? IACR[`${String(cfg.iacr).toUpperCase()} ${y}`] : null;
   (conf.confs||[]).forEach(c=>{
     const name = `${title} ${c.year}`, link = c.link, tz = c.timezone, I = official(c.year);
     let hasFuture = false, tbd = false;
     (c.timeline||[]).forEach(tl=>{
+      if(cfg.skip && new RegExp(cfg.skip,"i").test(String(tl.comment||""))) return;
       const vol = (String(tl.comment||"").match(/(\d{4}\/\d)/)||[])[1];
       const cname = vol && cfg.label ? `${cfg.label} ${vol}` : name;
       const push = (key, label, kind) => {
@@ -252,15 +256,18 @@ async function getText(url){
 async function loadAll(){
   const cfg = JSON.parse(await getText("conferences.json"));
   let live = 0;
-  IACR = {};
+  IACR = {}; TBA = [];
   try {
     (JSON.parse(await getText("iacr.json")).conferences||[]).forEach(I=>{ IACR[`${I.conf} ${I.year}`] = I; });
   } catch(_){}
   const parts = await Promise.all(cfg.conferences.map(async c=>{
     let txt;
     try { txt = await getText(cfg.source + c.path); live++; }
-    catch(_) { txt = await getText("snapshot/" + c.path.split("/").pop()); }
-    return normalize(jsyaml.load(txt), c);
+    catch(_) {
+      // 원본도 사본도 못 읽으면 그 학회만 빼고 나머지는 그대로 보여줍니다
+      try { txt = await getText("snapshot/" + c.path.split("/").pop()); } catch(_) { return []; }
+    }
+    try { return normalize(jsyaml.load(txt), c); } catch(_) { return []; }
   }));
   EVENTS = parts.flat();
   try {
@@ -270,7 +277,9 @@ async function loadAll(){
       EVENTS.push({ c:x.conf, g:x.group||x.conf, s:x.label, f:x.field||"etc", k:x.kind||"deadline", d, e:x.end?toKST(x.end,x.tz):undefined,
         src:x.link, raw:x.note || rawText(x.time, x.tz) });
     });
+    (ex.tba||[]).forEach(t=>TBA.push({ c:t.conf, f:t.field||"etc" }));
   } catch(_){}
+  TBA.sort((a,b)=>a.c.localeCompare(b.c));
   EVENTS.sort((a,b)=>a.d<b.d?-1:1);
   const src = document.getElementById("src");
   src.textContent = (Object.keys(IACR).length ? "IACR 공식 · " : "") + (live === cfg.conferences.length ? "ccfddl 기준" : "ccfddl 사본 기준");
@@ -296,17 +305,20 @@ function renderNext(today){
   document.getElementById("next").innerHTML = up.length ? up.map(e=>{
     const n=(dayOf(e.d)-today)/DAY;
     return `<div class="item"><div class="dd" style="color:${color(e.f)}">${ddText(n)}</div>
-      <div class="nm"><b>${e.c}</b> ${e.s} · ${fmt(e.d)}</div></div>`;
+      <div class="nm"><b>${esc(e.c)}</b> ${esc(e.s)} · ${fmt(e.d)}</div></div>`;
   }).join("") : `<div class="item"><div class="nm">남은 마감 없음</div></div>`;
   const tba = TBA.filter(t=>state.field==="all"||t.f===state.field);
-  document.getElementById("tba").innerHTML = tba.length ? "일정 미발표 · " + tba.map(t=>`<b>${t.c}</b>`).join(", ") : "";
+  const MAXT = 4, more = tba.slice(MAXT);
+  document.getElementById("tba").innerHTML = tba.length ? "일정 미발표 · " + tba.slice(0,MAXT).map(t=>`<b>${esc(t.c)}</b>`).join(", ")
+    + (more.length ? ` <span title="${esc(more.map(t=>t.c).join(", "))}">외 ${more.length}곳</span>` : "") : "";
 }
 
-function axis(start,end,x,Y,H,top){
+// 월 이름은 위쪽에 둡니다 (학회가 많아 세로로 스크롤해도 보이도록). '오늘' 표시와 겹치면 생략
+function axis(start,end,x,Y,H,top,xt){
   let g="", d0=new Date(start), m=Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth()+1, 1);
   while(m < end){ const xm=x(m), dm=new Date(m);
-    g += `<line x1="${xm}" y1="${top}" x2="${xm}" y2="${H-20}" stroke="${css("--line")}" stroke-width="1"/>`;
-    g += `<text class="month" x="${xm}" y="${H-6}" text-anchor="middle">${dm.getUTCMonth()===0?dm.getUTCFullYear()+"년 ":""}${dm.getUTCMonth()+1}월</text>`;
+    g += `<line x1="${xm}" y1="${top}" x2="${xm}" y2="${H-8}" stroke="${css("--line")}" stroke-width="1"/>`;
+    if(Math.abs(xm-xt) > 44) g += `<text class="month" x="${xm}" y="${top-8}" text-anchor="middle">${dm.getUTCMonth()===0?dm.getUTCFullYear()+"년 ":""}${dm.getUTCMonth()+1}월</text>`;
     m = Date.UTC(dm.getUTCFullYear(), dm.getUTCMonth()+1, 1); }
   return g;
 }
@@ -325,17 +337,17 @@ function renderLanes(today, rhCap){
   const W=scroller.clientWidth, LW=W<560?104:150, TOP=34;
   const used=document.querySelector(".top").offsetHeight+document.querySelector(".foot").offsetHeight+44;
   const RH=Math.max(30, Math.min(rhCap||54, 54, Math.floor((innerHeight-used-TOP-28)/Math.max(rows.length,1))));
-  const H=TOP+rows.length*RH+28;
+  const H=TOP+rows.length*RH+10;
   const x=t=>LW+16+(t-start)/(end-start)*(W-LW-40);
   svg.setAttribute("width",W); svg.setAttribute("height",H); svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
-  let g=axis(start,end,x,0,H,TOP-10);
   const xt=x(today);
-  g+=`<line x1="${xt}" y1="${TOP-12}" x2="${xt}" y2="${H-20}" stroke="${css("--today")}" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+  let g=axis(start,end,x,0,H,TOP-4,xt);
+  g+=`<line x1="${xt}" y1="${TOP-12}" x2="${xt}" y2="${H-8}" stroke="${css("--today")}" stroke-width="1.5" stroke-dasharray="3 3"/>`;
   g+=`<rect x="${xt-18}" y="${TOP-30}" width="36" height="18" rx="9" fill="${css("--today")}"/><text x="${xt}" y="${TOP-17}" text-anchor="middle" style="font-size:11px;font-weight:700;fill:#fff">오늘</text>`;
   rows.forEach((r,i)=>{
     const y=TOP+i*RH+RH/2, col=color(r.f);
     if(i%2===0) g+=`<rect x="0" y="${TOP+i*RH}" width="${W}" height="${RH}" fill="${css("--card")}" opacity=".55"/>`;
-    g+=`<text class="lane-name" x="12" y="${RH<44?y+4:y-2}">${r.g}</text>`;
+    g+=`<text class="lane-name" x="12" y="${RH<44?y+4:y-2}">${esc(r.g)}</text>`;
     if(r.place && RH>=44) g+=`<text class="lane-sub" x="12" y="${y+14}">${(p=>p.length>=3?p.slice(-3,-1).join(", "):p.join(", "))(r.place.split(",").map(t=>t.trim().replace(/\s*\(.*\)$/,"")))}</text>`;
     const xs=r.items.map(e=>x(dayOf(e.d))), xe=r.items.map(e=>x(dayOf(e.e||e.d)));
     g+=`<line x1="${Math.min(...xs)}" y1="${y}" x2="${Math.max(...xe)}" y2="${y}" stroke="${col}" stroke-opacity=".35" stroke-width="2"/>`;
@@ -354,7 +366,7 @@ function renderLanes(today, rhCap){
       const showDate = !compact || !crowded || j%2===0;
       const lbl=(showDate?`<text class="lane-date" x="${cx}" y="${above?y-10:y+22}" text-anchor="middle" fill="${col}">${fmt(e.d)}</text>`:"")
         + (crowded || compact ? "" : `<text class="lane-lbl" x="${cx}" y="${y+21}" text-anchor="middle">${SHORT[e.s]||e.s.replace(" 마감","")}</text>`);
-      g+=`<g class="ev" tabindex="0" data-i="${EVENTS.indexOf(e)}" data-n="${EVENTS.indexOf(e)}" opacity="${op}" role="button" aria-label="${e.c} ${e.s} ${fmt(e.d)}">${mark}${lbl}</g>`;
+      g+=`<g class="ev" tabindex="0" data-i="${EVENTS.indexOf(e)}" data-n="${EVENTS.indexOf(e)}" opacity="${op}" role="button" aria-label="${esc(e.c)} ${esc(e.s)} ${fmt(e.d)}">${mark}${lbl}</g>`;
     });
   });
   if(!rows.length) g+=`<text x="${W/2}" y="${TOP+30}" text-anchor="middle" class="lane-lbl">이 기간에는 일정이 없습니다</text>`;
@@ -377,8 +389,8 @@ function renderList(today){
     const ddcol = e.k==="deadline" ? color(e.f) : css("--muted");
     html+=`<div class="row${past?" past":""}" data-i="${EVENTS.indexOf(e)}" tabindex="0" role="link">
       <div class="dd" style="color:${ddcol}">${dd}</div>
-      <div class="nm"><b>${e.c}</b> <span>${e.s}</span></div>
-      <div class="when">${fmt(e.d)}(${W[t.getUTCDay()]})${hm(e.d)}${e.e?" – "+fmt(e.e):""}<small>${e.raw?"원문 "+e.raw:(e.place||"")}</small></div></div>`;
+      <div class="nm"><b>${esc(e.c)}</b> <span>${esc(e.s)}</span></div>
+      <div class="when">${fmt(e.d)}(${W[t.getUTCDay()]})${hm(e.d)}${e.e?" – "+fmt(e.e):""}<small>${esc(e.raw?"원문 "+e.raw:(e.place||""))}</small></div></div>`;
   });
   el.innerHTML = html || '<div class="mhead">이 기간에는 일정이 없습니다</div>';
   el.querySelectorAll(".row").forEach(r=>{
@@ -398,7 +410,11 @@ function render(){
   document.querySelector(".legend").style.visibility = isList ? "hidden" : "visible";
   if(isList){ renderList(today);
     list.style.maxHeight=Math.max(200, innerHeight-document.querySelector(".top").offsetHeight-document.querySelector(".foot").offsetHeight-44)+"px"; }
-  else renderLanes(today);
+  else {
+    // 학회가 많아 한 화면에 안 들어가면 타임라인 부분만 세로로 스크롤
+    sc.style.maxHeight=Math.max(160, innerHeight-document.querySelector(".top").offsetHeight-document.querySelector(".foot").offsetHeight-44)+"px";
+    renderLanes(today);
+  }
 }
 
 function bindTips(today){
@@ -406,9 +422,9 @@ function bindTips(today){
   const show = (el, evt) => {
     tip.innerHTML = el.dataset.n.split(",").map(k=>{ const e=EVENTS[+k], n=(dayOf(e.d)-today)/DAY;
       const wd = W[new Date(dayOf(e.d)).getUTCDay()];
-      return `<div class="t">${e.c} · ${e.s}</div>${e.place?`<div class="m">${e.place}</div>`:""}
+      return `<div class="t">${esc(e.c)} · ${esc(e.s)}</div>${e.place?`<div class="m">${esc(e.place)}</div>`:""}
       <div>${fmt(e.d)}(${wd})${hm(e.d)}${e.e?" – "+fmt(e.e):""} <span class="m">KST · ${ddText(n)}</span></div>
-      ${e.raw?`<div class="m">원문 ${e.raw}</div>`:""}`; }).join('<div style="height:8px"></div>')
+      ${e.raw?`<div class="m">원문 ${esc(e.raw)}</div>`:""}`; }).join('<div style="height:8px"></div>')
       + `<div class="m" style="margin-top:6px">클릭하면 공식 페이지가 열립니다</div>`;
     const r = (evt && evt.clientX!=null) ? {x:evt.clientX,y:evt.clientY} : (()=>{const b=el.getBoundingClientRect();return {x:b.left+b.width/2,y:b.top}})();
     tip.style.left = Math.min(r.x+12, innerWidth-290)+"px";
