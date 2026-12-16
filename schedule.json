@@ -2,6 +2,65 @@
  "tz": "Asia/Seoul",
  "cycles": [
   {
+   "name": "KICS 동계 2027",
+   "venue": "KICS 동계",
+   "year": 2027,
+   "field": "etc",
+   "link": "https://www.kics.or.kr/html/",
+   "event": [
+    "2027-02-17",
+    "2027-02-19"
+   ]
+  },
+  {
+   "name": "AAAI 2027",
+   "venue": "AAAI",
+   "year": 2027,
+   "field": "ai",
+   "link": "https://aaai.org/conference/aaai/aaai-27/",
+   "deadline": "2026-07-29T20:59+09:00",
+   "rebuttal_end": "2026-11-01T20:59+09:00",
+   "rebuttal_start": "2026-10-25T09:00+09:00",
+   "estimated": true,
+   "notification": "2026-12-01"
+  },
+  {
+   "name": "HPCA 2027",
+   "venue": "HPCA",
+   "year": 2027,
+   "field": "etc",
+   "link": "https://conf.researchr.org/home/hpca-2027",
+   "deadline": "2026-08-01T20:59+09:00",
+   "rebuttal_end": "2026-10-12T20:59+09:00",
+   "rebuttal_start": "2026-10-05T09:00+09:00",
+   "estimated": true,
+   "notification": "2026-11-07"
+  },
+  {
+   "name": "NDSS 2027 Cycle 2",
+   "venue": "NDSS",
+   "year": 2027,
+   "field": "security",
+   "link": "https://www.ndss-symposium.org/ndss2027/",
+   "deadline": "2026-08-20T20:59+09:00",
+   "rebuttal_end": "2026-11-22T20:59+09:00",
+   "rebuttal_start": "2026-11-15T09:00+09:00",
+   "estimated": true,
+   "notification": "2027-01-26"
+  },
+  {
+   "name": "AsiaCCS 2027 Cycle 1",
+   "venue": "AsiaCCS",
+   "year": 2027,
+   "field": "security",
+   "link": "https://asiaccs2027.cityu.edu.mo/index.html",
+   "deadline": "2026-08-22T20:59+09:00",
+   "rebuttal_end": "2026-10-31T20:59+09:00",
+   "rebuttal_start": "2026-10-24T09:00+09:00",
+   "estimated": true,
+   "notification": "2026-11-14"
+  },
+  {
    "name": "USENIX Security 2027 Cycle 1",
    "venue": "USENIX Security",
    "year": 2027,
@@ -12,6 +71,17 @@
    "rebuttal_start": "2026-11-06T09:00+09:00",
    "estimated": true,
    "notification": "2026-12-04"
+  },
+  {
+   "name": "PETS 2027 Cycle 2",
+   "venue": "PETS",
+   "year": 2027,
+   "field": "security",
+   "link": "https://petsymposium.org/cfp27.php",
+   "deadline": "2026-09-01T20:59+09:00",
+   "rebuttal_end": "2026-10-19T20:59+09:00",
+   "rebuttal_start": "2026-10-12T09:00+09:00",
+   "estimated": true
   },
   {
    "name": "EUROCRYPT 2027",
@@ -36,6 +106,15 @@
    "link": "https://fc27.ifca.ai/",
    "deadline": "2026-09-25T20:59+09:00",
    "notification": "2026-11-13"
+  },
+  {
+   "name": "ACNS 2027 Cycle 1",
+   "venue": "ACNS",
+   "year": 2027,
+   "field": "security",
+   "link": "https://acns2027.isg.rhul.ac.uk/",
+   "deadline": "2026-09-25T20:59+09:00",
+   "notification": "2026-11-27"
   },
   {
    "name": "ICLR 2027",
@@ -73,6 +152,18 @@
    "notification": "2027-02-26"
   },
   {
+   "name": "ISCA 2027",
+   "venue": "ISCA",
+   "year": 2027,
+   "field": "etc",
+   "link": "https://iscaconf.org/isca2027/",
+   "deadline": "2026-11-17T20:59+09:00",
+   "rebuttal_end": "2027-03-09T20:59+09:00",
+   "rebuttal_start": "2027-03-02T09:00+09:00",
+   "estimated": true,
+   "notification": "2027-03-27"
+  },
+  {
    "name": "IEEE S&P 2027 Cycle 2",
    "venue": "IEEE S&P",
    "year": 2027,
@@ -83,6 +174,62 @@
    "rebuttal_start": "2027-02-10T09:00+09:00",
    "estimated": true,
    "notification": "2027-03-06"
+  },
+  {
+   "name": "PETS 2027 Cycle 3",
+   "venue": "PETS",
+   "year": 2027,
+   "field": "security",
+   "link": "https://petsymposium.org/cfp27.php",
+   "deadline": "2026-12-01T20:59+09:00",
+   "rebuttal_end": "2027-01-19T20:59+09:00",
+   "rebuttal_start": "2027-01-12T09:00+09:00",
+   "estimated": true
+  },
+  {
+   "name": "FSE 2027 Cycle 2",
+   "venue": "FSE",
+   "year": 2027,
+   "field": "security",
+   "link": "https://fse.iacr.org/2027/",
+   "deadline": "2026-12-02T20:59+09:00",
+   "rebuttal_end": "2027-01-09T20:59+09:00",
+   "rebuttal_start": "2027-01-02T09:00+09:00",
+   "estimated": true,
+   "notification": "2027-02-02"
+  },
+  {
+   "name": "EuroS&P 2027",
+   "venue": "EuroS&P",
+   "year": 2027,
+   "field": "security",
+   "link": "https://eurosp2027.ieee-security.org/",
+   "deadline": "2026-12-03T20:59+09:00",
+   "rebuttal_end": "2027-03-02T20:59+09:00",
+   "rebuttal_start": "2027-02-23T09:00+09:00",
+   "estimated": true,
+   "notification": "2027-03-19"
+  },
+  {
+   "name": "AsiaCCS 2027 Cycle 2",
+   "venue": "AsiaCCS",
+   "year": 2027,
+   "field": "security",
+   "link": "https://asiaccs2027.cityu.edu.mo/index.html",
+   "deadline": "2026-12-12T20:59+09:00",
+   "rebuttal_end": "2027-03-13T20:59+09:00",
+   "rebuttal_start": "2027-03-06T09:00+09:00",
+   "estimated": true,
+   "notification": "2027-04-01"
+  },
+  {
+   "name": "ISIT 2027",
+   "venue": "ISIT",
+   "year": 2027,
+   "field": "etc",
+   "link": "https://2027.ieee-isit.org/",
+   "deadline": "2027-01-11T20:59+09:00",
+   "notification": "2027-03-28"
   },
   {
    "name": "TCHES 2027/3",
@@ -102,6 +249,15 @@
    "field": "security",
    "link": "https://www.sigsac.org/ccs/CCS2027/",
    "deadline": "2027-01-16T20:59+09:00"
+  },
+  {
+   "name": "ACNS 2027 Cycle 2",
+   "venue": "ACNS",
+   "year": 2027,
+   "field": "security",
+   "link": "https://acns2027.isg.rhul.ac.uk/",
+   "deadline": "2027-01-22T20:59+09:00",
+   "notification": "2027-03-26"
   },
   {
    "name": "ICML 2027",
@@ -138,6 +294,30 @@
     "2027-08-16",
     "2027-08-16"
    ]
+  },
+  {
+   "name": "ICUFN 2027",
+   "venue": "ICUFN",
+   "year": 2027,
+   "field": "etc",
+   "link": "https://www.icufn.org/",
+   "deadline": "2027-02-13T20:59+09:00",
+   "notification": "2027-05-28",
+   "event": [
+    "2027-07-06",
+    "2027-07-06"
+   ]
+  },
+  {
+   "name": "PETS 2027 Cycle 4",
+   "venue": "PETS",
+   "year": 2027,
+   "field": "security",
+   "link": "https://petsymposium.org/cfp27.php",
+   "deadline": "2027-03-01T20:59+09:00",
+   "rebuttal_end": "2027-04-17T20:59+09:00",
+   "rebuttal_start": "2027-04-10T09:00+09:00",
+   "estimated": true
   },
   {
    "name": "TCHES 2027/4",
