@@ -1,12 +1,13 @@
 """논문 DB 자동화에 쓰는 학회 회차 일정(schedule.json)을 만듭니다.
 
-노션 '학회 일정' DB와 논문 상태 자동 전환(예약 작업)이 이 파일 하나만 읽습니다.
+노션 '학회 일정' DB 동기화(Claude 클라우드 예약 작업 'PACL 학회 일정 동기화', 매일 06:43 KST)가 이 파일 하나만 읽습니다.
 모든 시각은 한국시간(+09:00)으로 바꿔 둡니다.
 
 출처
 - CRYPTO·EUROCRYPT·ASIACRYPT: iacr.json (IACR 공식, fetch_iacr.py가 먼저 갱신)
 - TCHES: ches.iacr.org/<연도>/papersubmission.php 의 회차별 일정표
 - 그 밖의 학회: ccfddl yml
+- ccfddl에 없는 학회(국내 학회 등): extras.json 중 "notion": true 인 항목
 
 시각 규칙
 - 제출 마감: 원문 시각·시간대를 그대로 KST로 변환 (IACR은 23:59 AoE)
@@ -35,8 +36,23 @@ OTHERS = {
     "ICML": "AI/icml.yml",
     "ICLR": "AI/iclr.yml",
     "CVPR": "AI/cvpr.yml",
+    "AAAI": "AI/aaai.yml",
+    "PKC": "SC/pkc.yml",
+    "FSE": "SC/fse.yml",
+    "NDSS": "SC/ndss.yml",
+    "EuroS&P": "SC/eurosp.yml",
+    "AsiaCCS": "SC/asiaccs.yml",
+    "ACNS": "SC/acns.yml",
+    "PETS": "SC/pets.yml",
+    "ISIT": "CT/isit.yml",
+    "MICRO": "DS/micro.yml",
+    "HPCA": "DS/hpca.yml",
+    "ISCA": "DS/isca.yml",
 }
-FIELD = {"NeurIPS": "ai", "ICML": "ai", "ICLR": "ai", "CVPR": "ai"}
+FIELD = {"NeurIPS": "ai", "ICML": "ai", "ICLR": "ai", "CVPR": "ai", "AAAI": "ai",
+         "ISIT": "etc", "MICRO": "etc", "HPCA": "etc", "ISCA": "etc"}
+# 이 문구가 comment에 든 트랙은 뺌 (index.html의 conferences.json skip과 같은 규칙)
+SKIP = {"ISCA": "Industry"}
 MON = {m: i + 1 for i, m in enumerate(
     ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"])}
 
@@ -135,7 +151,8 @@ def from_ccfddl(venue, path, yaml):
     out = []
     for conf in (data[0] if isinstance(data, list) else data).get("confs", []):
         tz = conf.get("timezone", "AoE")
-        tl = conf.get("timeline") or []
+        tl = [t for t in (conf.get("timeline") or [])
+              if not (venue in SKIP and re.search(SKIP[venue], str(t.get("comment", "")), re.I))]
         for i, t in enumerate(tl):
             dl = iso_from_text(t.get("deadline", ""), tz)
             if not dl:
@@ -155,6 +172,26 @@ def from_ccfddl(venue, path, yaml):
     return out
 
 
+def from_extras(path="extras.json"):
+    """extras.json에서 "notion": true 인 항목만 회차로 묶음 (회차 이름 = conf, 학회 = 연도 앞부분)"""
+    by = {}
+    for x in json.load(open(path, encoding="utf-8")).get("events", []):
+        if not x.get("notion"):
+            continue
+        venue, _, year = x["conf"].rpartition(" ")
+        e = by.setdefault(x["conf"], {"name": x["conf"], "venue": x.get("venue") or venue,
+                                      "year": int(year) if year.isdigit() else None,
+                                      "field": x.get("field", "etc"), "link": x.get("link", "")})
+        t, tz = str(x["time"]), x.get("tz", "AoE")
+        if x["kind"] == "deadline":
+            e["deadline"] = iso_from_text(t, tz) if " " in t else kst(t[:10], "23:59", tz)
+        elif x["kind"] == "result":
+            e["notification"] = t[:10]
+        elif x["kind"] == "event":
+            e["event"] = [t[:10], str(x.get("end") or t)[:10]]
+    return list(by.values())
+
+
 def main(path="schedule.json"):
     import yaml  # PyYAML
     items, errors = from_iacr(), []
@@ -169,11 +206,16 @@ def main(path="schedule.json"):
             items += from_ccfddl(venue, p, yaml)
         except Exception as ex:
             errors.append(f"{venue}: {ex}")
+    try:
+        items += from_extras()
+    except Exception as ex:
+        errors.append(f"extras.json: {ex}")
     # 결과 발표가 두 달 넘게 지난 회차는 뺌
     cutoff = (date.today() - timedelta(days=60)).isoformat()
     keep = {}
     for e in items:
-        last = e.get("notification") or (e.get("rebuttal_end") or e.get("deadline", ""))[:10]
+        last = e.get("notification") or (e.get("rebuttal_end") or e.get("deadline")
+                                         or (e.get("event") or [""])[-1])[:10]
         if last >= cutoff:
             keep[e["name"]] = e
     items = sorted(keep.values(), key=lambda e: e.get("deadline", ""))

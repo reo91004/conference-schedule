@@ -1,5 +1,5 @@
 {
-  "_설명": "ccfddl에 없는 일정만 여기에 적습니다. time은 해당 timezone 기준, 시각을 모르면 날짜만 적습니다. tba에는 다음 회차 일정이 아직 안 나온 학회를 적으면 아래 '일정 미발표'에 보입니다. 일정이 나오면 tba에서 빼고 events에 옮겨 적으세요.",
+  "_설명": "ccfddl에 없는 일정만 여기에 적습니다. time은 해당 timezone 기준, 시각을 모르면 날짜만 적습니다. tba에는 다음 회차 일정이 아직 안 나온 학회를 적으면 아래 '일정 미발표'에 보입니다. 일정이 나오면 tba에서 빼고 events에 옮겨 적으세요. events에 \"notion\": true를 붙이면 노션 '학회 일정' DB에도 들어갑니다(학회 이름은 conf의 연도 앞부분).",
   "events": [
     {
       "conf": "삼성휴먼테크",
@@ -22,6 +22,7 @@
     },
     {
       "conf": "KICS 동계 2027",
+      "notion": true,
       "label": "개최",
       "kind": "event",
       "field": "etc",
@@ -33,6 +34,7 @@
     },
     {
       "conf": "ICUFN 2027",
+      "notion": true,
       "label": "논문 마감",
       "kind": "deadline",
       "field": "etc",
@@ -43,6 +45,7 @@
     },
     {
       "conf": "ICUFN 2027",
+      "notion": true,
       "label": "Notification",
       "kind": "result",
       "field": "etc",
@@ -53,6 +56,7 @@
     },
     {
       "conf": "ICUFN 2027",
+      "notion": true,
       "label": "개최",
       "kind": "event",
       "field": "etc",
