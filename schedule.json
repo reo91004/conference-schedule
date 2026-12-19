@@ -73,17 +73,6 @@
    "notification": "2026-12-04"
   },
   {
-   "name": "PETS 2027 Cycle 2",
-   "venue": "PETS",
-   "year": 2027,
-   "field": "security",
-   "link": "https://petsymposium.org/cfp27.php",
-   "deadline": "2026-09-01T20:59+09:00",
-   "rebuttal_end": "2026-10-19T20:59+09:00",
-   "rebuttal_start": "2026-10-12T09:00+09:00",
-   "estimated": true
-  },
-  {
    "name": "EUROCRYPT 2027",
    "venue": "EUROCRYPT",
    "year": 2027,
