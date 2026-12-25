@@ -73,6 +73,18 @@
    "notification": "2026-12-04"
   },
   {
+   "name": "FSE 2027 Cycle 1",
+   "venue": "FSE",
+   "year": 2027,
+   "field": "security",
+   "link": "https://fse.iacr.org/2027/",
+   "deadline": "2026-09-02T20:59+09:00",
+   "rebuttal_end": "2026-10-09T20:59+09:00",
+   "rebuttal_start": "2026-10-02T09:00+09:00",
+   "estimated": true,
+   "notification": "2026-11-02"
+  },
+  {
    "name": "EUROCRYPT 2027",
    "venue": "EUROCRYPT",
    "year": 2027,
