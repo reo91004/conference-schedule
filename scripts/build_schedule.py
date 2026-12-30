@@ -51,8 +51,7 @@ OTHERS = {
 }
 FIELD = {"NeurIPS": "ai", "ICML": "ai", "ICLR": "ai", "CVPR": "ai", "AAAI": "ai",
          "ISIT": "etc", "MICRO": "etc", "HPCA": "etc", "ISCA": "etc"}
-# 이 문구가 comment에 든 트랙은 뺌 (index.html의 conferences.json skip과 같은 규칙)
-SKIP = {"ISCA": "Industry"}
+TCHES_PATH = "SC/ches.yml"
 MON = {m: i + 1 for i, m in enumerate(
     ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"])}
 
@@ -86,6 +85,11 @@ def iso_from_text(stamp, tz):
         return None
     day, _, t = stamp.partition(" ")
     return kst(day, (t or "23:59")[:5], tz)
+
+
+def load_skips(path="conferences.json"):
+    """conferences.json의 skip을 {ccfddl 경로: 정규식}으로 읽음 (index.html과 같은 규칙)"""
+    return {c["path"]: c["skip"] for c in json.load(open(path, encoding="utf-8"))["conferences"] if c.get("skip")}
 
 
 def minus_days(iso, n):
@@ -146,13 +150,13 @@ def from_tches(year):
     return out
 
 
-def from_ccfddl(venue, path, yaml):
+def from_ccfddl(venue, path, yaml, skip=None):
     data = yaml.safe_load(get(CCFDDL + path))
     out = []
     for conf in (data[0] if isinstance(data, list) else data).get("confs", []):
         tz = conf.get("timezone", "AoE")
         tl = [t for t in (conf.get("timeline") or [])
-              if not (venue in SKIP and re.search(SKIP[venue], str(t.get("comment", "")), re.I))]
+              if not (skip and re.search(skip, str(t.get("comment", "")), re.I))]
         for i, t in enumerate(tl):
             dl = iso_from_text(t.get("deadline", ""), tz)
             if not dl:
@@ -179,12 +183,16 @@ def from_extras(path="extras.json"):
         if not x.get("notion"):
             continue
         venue, _, year = x["conf"].rpartition(" ")
+        y = re.match(r"\d{4}", year)  # 'TCHES 2027/3'처럼 호수가 붙은 회차도 연도만 읽음
         e = by.setdefault(x["conf"], {"name": x["conf"], "venue": x.get("venue") or venue,
-                                      "year": int(year) if year.isdigit() else None,
+                                      "year": int(y.group()) if y else None,
                                       "field": x.get("field", "etc"), "link": x.get("link", "")})
         t, tz = str(x["time"]), x.get("tz", "AoE")
         if x["kind"] == "deadline":
             e["deadline"] = iso_from_text(t, tz) if " " in t else kst(t[:10], "23:59", tz)
+        elif x["kind"] == "review":
+            e["rebuttal_start"] = kst(t[:10], "00:00", "UTC")
+            e["rebuttal_end"] = kst(str(x.get("end") or t)[:10], "23:59", tz)
         elif x["kind"] == "result":
             e["notification"] = t[:10]
         elif x["kind"] == "event":
@@ -194,16 +202,17 @@ def from_extras(path="extras.json"):
 
 def main(path="schedule.json"):
     import yaml  # PyYAML
-    items, errors = from_iacr(), []
+    items, errors, skips = from_iacr(), [], load_skips()
     this = date.today().year
     for y in (this, this + 1):
         try:
-            items += from_tches(y)
+            skip = skips.get(TCHES_PATH)
+            items += [e for e in from_tches(y) if not (skip and re.search(skip, e["name"], re.I))]
         except Exception as ex:
             errors.append(f"TCHES {y}: {ex}")
     for venue, p in OTHERS.items():
         try:
-            items += from_ccfddl(venue, p, yaml)
+            items += from_ccfddl(venue, p, yaml, skips.get(p))
         except Exception as ex:
             errors.append(f"{venue}: {ex}")
     try:

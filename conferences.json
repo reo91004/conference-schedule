@@ -4,7 +4,7 @@
     { "path": "SC/crypto.yml",    "field": "security", "iacr": "crypto" },
     { "path": "SC/eurocrypt.yml", "field": "security", "iacr": "eurocrypt" },
     { "path": "SC/asiacrypt.yml", "field": "security", "iacr": "asiacrypt" },
-    { "path": "SC/ches.yml",      "field": "security", "label": "TCHES" },
+    { "path": "SC/ches.yml",      "field": "security", "label": "TCHES", "skip": "2027/[34]" },
     { "path": "SC/pkc.yml",       "field": "security" },
     { "path": "SC/fse.yml",       "field": "security" },
     { "path": "SC/ccs.yml",       "field": "security", "title": "ACM CCS" },

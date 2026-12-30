@@ -27,6 +27,7 @@ PACL 노션 홈에 임베드하는 학회 마감 위젯입니다.
 | ccfddl에 없는 학회 중 다음 회차 일정이 아직 안 나온 곳 (ICISC, WISA, CISC, JCCI, KICS 하계, ICTC 등) | `extras.json`의 `tba` — 일정이 나오면 `events`로 옮깁니다 |
 | 학회 이름 바꾸기 (예: CCS → ACM CCS) | `conferences.json`의 `title` |
 | 한 학회의 특정 트랙 빼기 (예: ISCA Industry Track) | `conferences.json`의 `skip` |
+| 공식 날짜가 늦게 반영될 때 직접 바로잡기 (예: TCHES 2027/3 연기) | `conferences.json`의 `skip`으로 옛 회차를 빼고, `extras.json`에 새 일정을 `"notion": true`로 적습니다. 위젯과 `schedule.json`에 모두 적용됩니다 |
 | 사본 갱신 | ccfddl 저장소의 yml을 `snapshot/`에 덮어쓰기 |
 
 ## 노션에 넣기
